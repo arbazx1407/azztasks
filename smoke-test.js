@@ -1,0 +1,50 @@
+const {JSDOM,VirtualConsole}=require("jsdom");
+const fs=require("fs");
+const html=fs.readFileSync("/home/user/Azz_Tasks/index.html","utf8");
+const errors=[];
+const vc=new VirtualConsole();
+vc.on("jsdomError",e=>{ if(String(e.message).indexOf("getContext")>=0||String(e.message).indexOf("scrollTo")>=0) return; errors.push("JSDOM: "+e.message); });
+vc.on("error",(...a)=>errors.push("console.error: "+a.join(" ")));
+const dom=new JSDOM(html,{runScripts:"dangerously",pretendToBeVisual:true,
+  url:"https://arbazx1407.github.io/azztasks/",virtualConsole:vc});
+const w=dom.window,d=w.document;
+w.addEventListener("error",e=>errors.push("window.onerror: "+e.message));
+setTimeout(()=>{
+  try{
+    const q=s=>d.querySelector(s);
+    const click=el=>{if(!el){errors.push("MISSING element");return;}el.dispatchEvent(new w.MouseEvent("click",{bubbles:true}));};
+    console.log("boot: routines", d.querySelectorAll(".rrow").length, "tasks", d.querySelectorAll(".trow2").length);
+    console.log("empty msgs:", d.querySelectorAll(".empty").length);
+    click(q("#radd"));
+    console.log("rform open:", q("#rform").classList.contains("on"));
+    q('#rform [name=t]').value="Morning walk";
+    q('#rform [name=time]').value="07:00";
+    q('#rform [name=emo]').value="🏃";
+    q("#rform").dispatchEvent(new w.Event("submit",{bubbles:true,cancelable:true}));
+    console.log("after add routine:", d.querySelectorAll(".rrow").length);
+    click(q("#tadd"));
+    q('#tform [name=t]').value="Maths homework";
+    q('#tform [name=list]').value="Study";
+    q('#tform [name=pri]').value="0";
+    q('#tform [name=rep]').value="none";
+    q("#tform").dispatchEvent(new w.Event("submit",{bubbles:true,cancelable:true}));
+    console.log("after add task:", d.querySelectorAll(".trow2").length);
+    click(q(".rrow .tick2"));
+    click(q(".trow2 .tick3"));
+    console.log("ring:", q("#ringpct").textContent, "counts:", q("#counts").textContent.trim());
+    console.log("all-chip tasks (done hidden):", d.querySelectorAll(".trow2").length);
+    click(d.querySelectorAll('.chip')[4]);
+    console.log("done chip tasks:", d.querySelectorAll(".trow2").length);
+    click(d.querySelectorAll('.chip')[0]);
+    click(q(".rrow [data-act=edit]"));
+    console.log("edit form:", q("#rform").classList.contains("on"), q("#rsubmit").textContent, q('#rform [name=t]').value);
+    click(q("#rcancel"));
+    click(q("#darkbtn"));
+    console.log("dark:", d.body.classList.contains("dark"));
+    click(q("#darkbtn"));
+    click(q("#dtask")); console.log("dock task form:", q("#tform").classList.contains("on"));
+    click(q("#tcancel"));
+    console.log("ERRORS:", errors.length? errors.slice(0,8): "none");
+  }catch(e){console.log("TEST CRASH:", e.message);}
+  process.exit(0);
+},500);
