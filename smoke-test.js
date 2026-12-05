@@ -44,6 +44,19 @@ setTimeout(()=>{
     click(q("#darkbtn"));
     click(q("#dtask")); console.log("dock task form:", q("#tform").classList.contains("on"));
     click(q("#tcancel"));
+    // themes
+    click(q("#themebtn"));
+    console.log("tpop open:", !q("#tpop").hidden, "themes:", d.querySelectorAll(".trow").length);
+    click(d.querySelector('[data-th=sky]'));
+    console.log("sky applied:", d.body.getAttribute("data-theme"));
+    click(d.querySelector('[data-th=violet]'));
+    console.log("violet applied:", d.body.getAttribute("data-theme"));
+    click(q("#darkbtn"));
+    console.log("violet+dark:", d.body.classList.contains("dark"));
+    click(q("#darkbtn"));
+    click(d.querySelector('[data-th=emerald]'));
+    console.log("emerald back:", d.body.getAttribute("data-theme"));
+    click(q("#themebtn"));
     console.log("ERRORS:", errors.length? errors.slice(0,8): "none");
   }catch(e){console.log("TEST CRASH:", e.message);}
   process.exit(0);
