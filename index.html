@@ -305,28 +305,16 @@ function uid(){return "x"+Date.now().toString(36)+Math.random().toString(36).sli
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 
 function seed(){
-  /* User-dictated daily routine (spoken 2026-12-05): sleep 11pm-6am, Fajr farz 7:00,
-     study 2h, school prep, school 10-4, Asr 4:15-4:45, rest, Maghrib 5:30-6,
-     dinner, Isha 7-8:15, home, night study 9-12. */
-  return {items:[
-    {k:"r",id:"r01",emo:"🕌",t:"Fajr (Farz)",time:"07:00"},
-    {k:"r",id:"r02",emo:"📖",t:"Morning study — 2 hours",time:"07:15"},
-    {k:"r",id:"r03",emo:"🎒",t:"Prepare for school",time:"09:15"},
-    {k:"r",id:"r04",emo:"🏫",t:"School (10 AM – 4 PM)",time:"10:00"},
-    {k:"r",id:"r05",emo:"🕌",t:"Asr (4:15 – 4:45)",time:"16:15"},
-    {k:"r",id:"r06",emo:"🛋️",t:"Rest",time:"16:45"},
-    {k:"r",id:"r07",emo:"🕌",t:"Maghrib (5:30 – 6:00)",time:"17:30"},
-    {k:"r",id:"r08",emo:"🍽️",t:"Dinner",time:"18:00"},
-    {k:"r",id:"r09",emo:"🕌",t:"Isha (7:00 – 8:15)",time:"19:00"},
-    {k:"r",id:"r10",emo:"🏠",t:"Come home & relax",time:"20:15"},
-    {k:"r",id:"r11",emo:"📚",t:"Night study (9 – 12)",time:"21:00"},
-    {k:"r",id:"r12",emo:"😴",t:"Sleep (11 PM – 6 AM)",time:"23:00"}
-  ],log:{}};
+  /* fully independent app — starts EMPTY. User adds their own tasks/routine. */
+  return {items:[],log:{}};
 }
+var SEEDR={r01:1,r02:1,r03:1,r04:1,r05:1,r06:1,r07:1,r08:1,r09:1,r10:1,r11:1,r12:1};
 function load(){
   var s=null;
   try{s=JSON.parse(localStorage.getItem(KEY));}catch(e){}
   if(!s||!s.items)s=seed();
+  /* migration: routine dictation moved to Azz Habits — drop the temp seeded rows */
+  s.items=s.items.filter(function(it){return !(it.k==="r"&&SEEDR[it.id]);});
   if(!s.log)s.log={};
   s.items.forEach(function(it){
     if(!it.id)it.id=uid();
